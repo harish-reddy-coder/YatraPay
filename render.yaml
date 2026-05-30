@@ -1,0 +1,162 @@
+services:
+  # ============================================
+  # Backend Service - Private to users
+  # ============================================
+  - type: web
+    name: yatrapay-backend
+    env: node
+    plan: standard
+    
+    # Build & Start commands
+    buildCommand: cd backend && npm ci && npm run build
+    startCommand: cd backend && npm run start:prod
+    
+    # Environment Variables
+    envVars:
+      # Core Environment
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      
+      # Database - Supabase PostgreSQL
+      - key: DATABASE_URL
+        fromDatabase:
+          name: yatrapay-db
+          property: connectionString
+      - key: DB_HOST
+        fromDatabase:
+          name: yatrapay-db
+          property: host
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_USERNAME
+        fromDatabase:
+          name: yatrapay-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: yatrapay-db
+          property: password
+      - key: DB_DATABASE
+        fromDatabase:
+          name: yatrapay-db
+          property: database
+      - key: DB_SSL
+        value: "true"
+      
+      # Redis - Upstash
+      - key: REDIS_URL
+        sync: false
+      - key: REDIS_HOST
+        sync: false
+      - key: REDIS_PORT
+        sync: false
+      - key: REDIS_PASSWORD
+        sync: false
+      
+      # JWT Authentication
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRATION
+        value: "7d"
+      - key: REFRESH_TOKEN_EXPIRATION
+        value: "30d"
+      
+      # Frontend CORS Configuration
+      - key: FRONTEND_URL
+        value: "https://yatrapay.vercel.app"
+      - key: WS_CORS_ORIGIN
+        value: "https://yatrapay.vercel.app"
+      - key: CORS_CREDENTIALS
+        value: "true"
+      
+      # Payment - Razorpay
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      
+      # Storage - Cloudinary
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: AWS_BUCKET_NAME
+        value: "yatrapay-uploads"
+      - key: AWS_REGION
+        value: "us-east-1"
+      
+      # Maps - Mapbox
+      - key: MAPBOX_API_KEY
+        sync: false
+      
+      # Email Service
+      - key: MAIL_HOST
+        value: "smtp.gmail.com"
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USER
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        value: "noreply@yatrapay.com"
+      
+      # Logging
+      - key: LOG_LEVEL
+        value: "info"
+      - key: SENTRY_DSN
+        sync: false
+      
+      # Feature Flags
+      - key: ENABLE_PAYMENT_PROCESSING
+        value: "true"
+      - key: ENABLE_REALTIME_UPDATES
+        value: "true"
+      - key: ENABLE_EMAIL_NOTIFICATIONS
+        value: "true"
+    
+    # Health Check
+    healthCheckPath: /health
+    httpPath: /health
+    httpEndpoint: /health
+    
+    # Scaling Configuration
+    numInstances: 1
+    region: oregon
+    scaling:
+      minInstances: 1
+      maxInstances: 3
+      targetMemoryPercent: 80
+      targetCpuPercent: 80
+    
+    # Disk & Memory
+    disk:
+      name: yatrapay-cache
+      mountPath: /data
+      sizeGb: 10
+
+# ============================================
+# Database Service - Supabase PostgreSQL
+# ============================================
+databases:
+  - name: yatrapay-db
+    databaseName: postgres
+    plan: standard
+    postgreSQLVersion: "15"
+    region: oregon
+
+# ============================================
+# Static Site Configuration (Optional)
+# ============================================
+staticSites:
+  - name: yatrapay-docs
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm run start
+    envVars: []
+    region: oregon
+

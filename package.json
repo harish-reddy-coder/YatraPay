@@ -1,0 +1,28 @@
+{
+  "name": "yatrapay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "YatraPay - Smart traveler-assisted parcel delivery platform",
+  "workspaces": [
+    "backend",
+    "frontend",
+    "mobile"
+  ],
+  "scripts": {
+    "dev:backend": "cd backend && npm run start:dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:mobile": "cd mobile && npm start",
+    "build": "npm run build --workspaces",
+    "setup": "npm install && npm run setup --workspaces",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down"
+  },
+  "keywords": [
+    "delivery",
+    "travel",
+    "parcel",
+    "logistics"
+  ],
+  "author": "YatraPay Team",
+  "license": "MIT"
+}
